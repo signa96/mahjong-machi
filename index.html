@@ -1,0 +1,154 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>麻雀待ち当て</title>
+<meta name="claude:search" content="麻雀の清一色テンパイ形の待ちを当てる練習ページ。手牌の枚数と待ちの数を選ぶとランダムに出題され、待ち牌を選んで答え合わせする。メニューから、4・7・10・13枚形をすべて収めた一覧と牌姿検索に切り替えられる。緑の卓に牌を並べた見た目。多面張、チンイツ、待ち早見表、mahjong waits quiz。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:light-dark(#14624a,#0a2a20);--line:light-dark(#3b7f69,#24493d);--deep:light-dark(#0d4b38,#061c15);--ink:#fff;--soft:#cfe5dc;--ivory:light-dark(#fffaf0,#efe7d6);--sumi:#17201c;--red:#c22a1f}
+:root{color-scheme:light dark}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 "Zen Kaku Gothic New","Hiragino Sans",sans-serif}
+main{max-width:1080px;margin:auto;padding:16px 16px 56px}
+h1{font-size:32px;line-height:1.1;font-weight:900;margin:0 0 6px}p{margin:0;color:var(--soft)}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid #ffd977;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+</style></head><body>
+<style>
+header{background:var(--deep);position:relative;z-index:2}
+.bar{max-width:1080px;margin:auto;padding:8px 8px 8px 16px;display:flex;align-items:center;justify-content:space-between}
+h1{font-size:24px;margin:0}
+#mb{width:48px;height:48px;border:0;border-radius:8px;background:none;cursor:pointer;display:grid;place-items:center}
+#mb svg{width:28px;height:28px;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}
+#mn1{position:absolute;right:max(8px,calc(50vw - 532px));top:100%;width:min(300px,calc(100vw - 16px));background:var(--ivory);border-radius:0 0 12px 12px;padding:8px;box-shadow:0 10px 24px #0006}
+#mn1 a{display:block;padding:11px 14px;border-radius:8px;color:var(--sumi);text-decoration:none;font-weight:700}#mn1 a small{display:block;font-size:13px;font-weight:500;color:#4d5a54}
+#mn1 a[aria-current]{background:#e4dcc6}
+</style>
+<header><div class="bar"><h1 id="tt">麻雀待ち当て</h1><button type="button" id="mb" aria-label="メニュー" aria-expanded="false" aria-controls="mn1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
+<nav id="mn1" hidden><a href="#machiate" data-v="quiz">待ち当て<small>ランダム出題で練習</small></a><a href="#ichiran" data-v="list">牌姿で調べる<small>検索・絞り込み・全形の一覧</small></a></nav></header>
+<main>
+<style>
+#qz{background:var(--deep);border-radius:12px;padding:18px 16px;margin:0 0 20px;display:grid;gap:16px}
+#qz h2{font-size:18px;line-height:1.3;font-weight:900;margin:0}.top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+#qh{min-height:46px;display:flex;align-items:center}#qh .t i{--w:min(52px,calc((100vw - 64px)/13))}#qh.few .t i{--w:min(60px,calc((100vw - 64px)/10))}
+#qk{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;max-width:720px}
+#qk button{height:64px;padding:0;border:2px solid var(--line);border-radius:6px;background:none;font:800 25px/1 "Shippori Mincho B1",serif;cursor:pointer}
+#qk [aria-pressed=true]{background:var(--ivory);color:var(--sumi);border-color:var(--ivory)}
+#qk .ok{box-shadow:0 0 0 3px #ffd977}#qk .ng{text-decoration:line-through;background:var(--red);color:#fff;border-color:var(--red)}
+#qm{min-height:1.55em;color:var(--ink);font-weight:700}
+.act{display:grid;grid-template-columns:2fr 1fr;gap:10px;max-width:720px}.act button{min-height:54px;border:1px solid var(--line);border-radius:8px;background:none;font-weight:700;cursor:pointer}
+#qa{background:var(--ivory);color:var(--sumi);border-color:var(--ivory)}.act button:disabled{opacity:.45;cursor:default}
+</style>
+<section id="qz" aria-labelledby="qt"><div class="top"><h2 id="qt">この形の待ちは？</h2><span id="qs"></span></div>
+<div id="qh"></div><div id="qk" role="group" aria-label="待ち牌を選ぶ"></div><p id="qm" role="status"></p>
+<div class="act"><button type="button" id="qa">答え合わせ</button><button type="button" id="qn">スキップ</button></div></section>
+<style>
+form{display:grid;gap:14px;margin:0 0 20px}.sr{order:-1;grid-column:1/-1}
+fieldset{border:0;padding:0;margin:0}legend,label>span{font-size:14px;font-weight:700;color:var(--soft);padding:0;margin-bottom:5px;display:block}
+.g{display:grid;gap:6px;grid-template-columns:repeat(4,1fr)}#ws{grid-template-columns:repeat(5,1fr)}
+.g button{min-height:46px;border:0;border-radius:8px;background:var(--deep);font-weight:700;line-height:1.2;padding:5px 2px;cursor:pointer}
+.g small{display:block;font-size:13px;font-weight:500;color:var(--soft)}
+.g button[aria-pressed=true]{background:var(--ivory);color:var(--sumi)}.g [aria-pressed=true] small{color:#4d5a54}
+.g button:disabled{opacity:.4;cursor:default}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+select,input[type=text]{width:100%;height:46px;border:1px solid var(--line);border-radius:8px;background:var(--deep);padding:0 10px}
+option{color:var(--sumi);background:#fff}input::placeholder{color:#9cc4b5}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:700}.ck input{width:24px;height:24px;accent-color:var(--red);flex:none}
+@media(min-width:760px){form{grid-template-columns:1fr 2fr}#ws{grid-template-columns:repeat(10,1fr)}}
+</style>
+<form id="f">
+<fieldset><legend>手牌の枚数</legend><div class="g" id="ns"></div></fieldset>
+<fieldset><legend>待ちの数（複数選べます）</legend><div class="g" id="ws"></div></fieldset>
+<label class="lo sr"><span>牌姿を入力</span><input type="text" id="q" inputmode="numeric" autocomplete="off" maxlength="13" placeholder="例 3334567"></label>
+<div class="two lo"><label><span>残り枚数</span><select id="mn"><option value="0">指定なし</option><option value="8">8枚以上</option><option value="12">12枚以上</option><option value="16">16枚以上</option><option value="20">20枚以上</option></select></label>
+<label><span>並び順</span><select id="so"><option value="w">待ちが多い順</option><option value="l">残り枚数順</option><option value="h">牌の小さい順</option></select></label></div>
+<label class="ck lo"><input type="checkbox" id="hd">待ちを隠して練習する</label>
+<label class="ck lo"><input type="checkbox" id="k4">同じ牌を4枚使う形を除く</label>
+</form>
+<style>
+#st{font-weight:700;font-size:18px;color:var(--ink);margin-bottom:6px}
+#list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+#list>li{border-bottom:1px solid var(--line)}
+.r{width:100%;display:grid;gap:8px;background:none;border:0;padding:14px 0;text-align:left;cursor:pointer}
+.t{display:flex}.t i{--w:min(27px,calc((100vw - 32px)/13));width:var(--w);height:calc(var(--w)*1.36);flex:none;font:800 calc(var(--w)*.68)/1 "Shippori Mincho B1",serif;color:var(--sumi);background:var(--ivory);border-radius:4px;border:1px solid #b9ae95;border-bottom:4px solid #d9a441;display:grid;place-items:center}
+.a{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.a b{white-space:nowrap}.a .t{gap:3px}.a .t i{color:var(--red)}.a span{color:var(--soft)}
+.v{margin:0;padding:0 0 14px;list-style:none;display:grid;gap:4px 20px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));font-variant-numeric:tabular-nums}
+.v li{display:flex;justify-content:space-between;gap:10px;background:var(--deep);border-radius:6px;padding:6px 10px}
+#more{display:block;width:100%;min-height:48px;margin-top:16px;border:0;border-radius:8px;background:var(--ivory);color:var(--sumi);font-weight:700;cursor:pointer}[hidden]{display:none!important}
+@media(min-width:760px){.r{grid-template-columns:380px 1fr;align-items:center}}
+</style>
+<div class="lo"><p id="st" role="status">読み込み中…</p><p>1色だけの形で、左右反転と位置ずらしは1種類にまとめています（七対子・国士は除外）。形をタップすると、位置をずらした形と反転した形も見られます。残り枚数は自分の手牌を引いた数です。</p><br>
+<ul id="list"></ul><button id="more" hidden>もっと見る</button></div>
+</main>
+<script>{
+const $=i=>document.getElementById(i),F=['q','mn','so','hd','k4'];
+let S={n:7,w:[]},D=[],R=[],shown=0;
+try{const o=JSON.parse(localStorage.getItem('mj1'));if(o){S={n:+o.n||7,w:[].concat(o.w||[]).map(Number).filter(x=>x>0&&x<10)};F.forEach(i=>{const e=$(i);if(i in o)e.type=='checkbox'?e.checked=!!o[i]:e.value=o[i]})}}catch{}
+const tiles=a=>'<span class="t">'+a.map(x=>`<i>${x}</i>`).join('')+'</span>';
+const left=(h,w)=>w.reduce((s,x)=>s+4-h.filter(y=>y==x).length,0);
+const variants=d=>{const o=new Map;for(const m of[0,1]){const f=x=>m?10-x:x,h=d.h.map(f).sort((a,b)=>a-b),w=d.a.map(f).sort((a,b)=>a-b);
+ for(let k=1-h[0];k<=9-h.at(-1);k++){const H=h.map(x=>x+k);o.set(H.join(''),{h:H,w:w.map(x=>x+k).filter(x=>x>0&&x<10)})}}
+ return[...o.values()].sort((a,b)=>a.h.join('')<b.h.join('')?-1:1)};
+const key=h=>{const a=h.map(x=>x-h[0]).join(''),m=h.map(x=>h.at(-1)-x).reverse().join('');return a<m?a:m};
+const four=h=>h.some((x,i)=>x==h[i+3]);
+const hit=d=>!S.w.length||S.w.includes(d.w.length);
+let view='quiz';
+const base=d=>view=='quiz'||(d.l>=+$('mn').value&&!($('k4').checked&&four(d.h)));
+function row(d,i){const hide=$('hd').checked;
+ return`<li><button class="r" data-i="${i}" aria-expanded="false">${tiles(d.h)}<span class="a">${hide?'<b>待ちは？</b><span>タップで答え</span>':ans(d)}</span></button></li>`}
+const ans=d=>d.w.length?`<b>${d.w.length}面待ち</b>${tiles(d.w)}<span>残り${d.l}枚</span>`:'<b>この位置では待ちなし</b>';
+function more(){const e=Math.min(shown+50,R.length);$('list').insertAdjacentHTML('beforeend',R.slice(shown,e).map((d,i)=>row(d,shown+i)).join(''));shown=e;$('more').hidden=shown>=R.length}
+let Q=null,pick=new Set,done=false,ok=0,all=0,cond='';
+function quiz(){const P=D.filter(d=>d.n==S.n&&hit(d));pick=new Set;done=false;Q=null;
+ if(P.length){const d=P[Math.random()*P.length|0],V=variants(d).filter(v=>v.w.length==d.w.length);Q=V[Math.random()*V.length|0]}
+ show()}
+function show(){const w=Q?Q.w:[];
+ $('qh').className=S.n<13?'few':'';$('qh').innerHTML=Q?tiles(Q.h):'条件に合う形がありません';
+ $('qk').innerHTML=[1,2,3,4,5,6,7,8,9].map(x=>`<button type="button" data-x="${x}" aria-pressed="${pick.has(x)}" class="${done?w.includes(x)?'ok':pick.has(x)?'ng':'':''}">${x}</button>`).join('');
+ $('qm').textContent=!Q?'':done?`${w.length==pick.size&&w.every(x=>pick.has(x))?'正解！':'おしい！'} 待ちは ${w.join('-')}（残り${left(Q.h,w)}枚）`:'待ち牌をすべて選んでください';
+ $('qs').textContent=all?`${all}問中 ${ok}問正解`:'';$('qa').textContent=done?'次の問題':'答え合わせ';$('qa').disabled=!Q||!done&&!pick.size;$('qn').hidden=done}
+$('qk').onclick=e=>{const b=e.target.closest('button');if(!b||done||!Q)return;const x=+b.dataset.x;pick.has(x)?pick.delete(x):pick.add(x);show();document.querySelector(`[data-x="${x}"]`).focus({preventScroll:true})};
+$('qa').onclick=()=>{if(done)return quiz();done=true;all++;if(Q.w.length==pick.size&&Q.w.every(x=>pick.has(x)))ok++;show()};
+$('qn').onclick=()=>D.length&&quiz();
+function draw(){
+ const C=[S.n,S.w].join('|');if(C!=cond){cond=C;quiz()}
+ const B=D.filter(base),c=w=>B.filter(d=>d.n==S.n&&(!w||d.w.length==w)).length;
+ $('ns').innerHTML=[4,7,10,13].map(n=>`<button type="button" data-n="${n}" aria-pressed="${n==S.n}">${n}枚<small>${B.filter(d=>d.n==n).length.toLocaleString()}</small></button>`).join('');
+ $('ws').innerHTML=[0,1,2,3,4,5,6,7,8,9].map(w=>{const k=c(w),on=w?S.w.includes(w):!S.w.length;return`<button type="button" data-w="${w}" aria-pressed="${on}" ${k||on?'':'disabled'}>${w?w+'面':'全部'}<small>${k.toLocaleString()}</small></button>`}).join('');
+ const q=$('q').value.replace(/[０-９]/g,x=>'０１２３４５６７８９'.indexOf(x)).replace(/[^1-9]/g,'');let msg;
+ if(q){const h=[...q].map(Number).sort((a,b)=>a-b);R=[];
+  if(h.some((x,i)=>x==h[i+4]))msg='同じ牌は4枚までです';
+  else if(![4,7,10,13].includes(h.length))msg=`${h.length}枚入力中（4・7・10・13枚で検索）`;
+  else{const k=key(h),d=D.find(d=>d.n==h.length&&d.k==k);
+   if(d){const v=variants(d).find(v=>v.h.join('')==h.join(''));R=[{...d,h:v.h,w:v.w,l:left(v.h,v.w),a:d.a,src:d}]}
+   msg=d?'入力した形':'テンパイしていない形です'}
+ }else{R=B.filter(d=>d.n==S.n&&hit(d));const s=$('so').value,cmp=(a,b)=>a.s<b.s?-1:1;
+  R.sort(s=='l'?(a,b)=>b.l-a.l||b.w.length-a.w.length||cmp(a,b):s=='h'?cmp:(a,b)=>b.w.length-a.w.length||b.l-a.l||cmp(a,b));msg=R.length?`${R.length.toLocaleString()}種類`:'条件に合う形はありません'}
+ $('st').textContent=msg;$('list').innerHTML='';shown=0;more();
+ try{localStorage.setItem('mj1',JSON.stringify({...S,...Object.fromEntries(F.map(i=>[i,$(i).type=='checkbox'?$(i).checked:$(i).value]))}))}catch{}
+}
+$('f').addEventListener('submit',e=>e.preventDefault());
+$('f').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!D.length)return;const s=b.dataset;
+ if(s.n){S.n=+s.n;S.w=S.w.filter(w=>D.some(d=>d.n==S.n&&d.w.length==w&&base(d)))}else{const w=+s.w;S.w=!w?[]:S.w.includes(w)?S.w.filter(x=>x!=w):[...S.w,w].sort()}$('q').value='';draw();
+ document.querySelector(s.n?`[data-n="${s.n}"]`:`[data-w="${s.w}"]`).focus({preventScroll:true})});
+F.forEach(i=>$(i).addEventListener(i=='q'?'input':'change',()=>D.length&&draw()));
+$('more').onclick=more;
+const menu=o=>{$('mn1').hidden=!o;$('mb').setAttribute('aria-expanded',o)};
+function go(){view=location.hash=='#ichiran'?'list':'quiz';const l=view=='list';
+ $('qz').hidden=l;document.querySelectorAll('.lo').forEach(e=>e.hidden=!l);$('tt').textContent=l?'牌姿で調べる':'麻雀待ち当て';
+ document.querySelectorAll('#mn1 a').forEach(a=>a.dataset.v==view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ menu(false);scrollTo(0,0);if(D.length)draw()}
+$('mb').onclick=()=>menu($('mn1').hidden);
+document.querySelectorAll('#mn1 a').forEach(a=>a.addEventListener('click',()=>menu(false)));
+addEventListener('click',e=>{if(!e.target.closest('header'))menu(false)});
+addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('mn1').hidden){menu(false);$('mb').focus()}});
+addEventListener('hashchange',go);go();
+$('list').addEventListener('click',e=>{const b=e.target.closest('.r');if(!b)return;const d=R[b.dataset.i],a=b.querySelector('.a');
+ if(a.textContent.startsWith('待ちは')){a.innerHTML=ans(d);return}
+ const o=b.getAttribute('aria-expanded')=='true';b.setAttribute('aria-expanded',!o);
+ if(o)b.nextElementSibling.remove();else b.insertAdjacentHTML('afterend','<ul class="v">'+variants(d.src||d).map(v=>`<li><b>${v.h.join('')}</b><span>${v.w.length?v.w.join('-')+'（'+left(v.h,v.w)+'枚）':'待ちなし'}</span></li>`).join('')+'</ul>')});
+addEventListener('claude:export',e=>e.detail.setRows('#list',D.map(d=>({枚数:d.n,牌姿:d.s,待ち:d.w.join('-'),待ち数:d.w.length,残り枚数:d.l}))));
+fetch('shapes.csv').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
+ D=t.trim().split('\n').slice(1).map(x=>{const[n,,l,s,a]=x.split(','),h=[...s].map(Number),A=[...a].map(c=>c=='A'?10:+c);return{n:+n,l:+l,s,h,a:A,w:A.filter(x=>x>0&&x<10),k:key(h)}});draw()
+}).catch(()=>{$('st').textContent=$('qm').textContent='データを読み込めませんでした。ページを開き直してください。'});
+}</script></body></html>
